@@ -1,0 +1,344 @@
+<title>Meowdoku Ad Waterfall</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column; the sequence diagram is the centrepiece, detail sections follow in load order. Lane colours carry through the page. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --fg: #17212c;
+  --muted: #5b6977;
+  --line: #d3dbe3;
+  --accent: #1d5c8c;
+  --wrap: #6a4c9c;
+  --amz: #a85d07;
+  --max: #1d5c8c;
+  --srv: #2c7656;
+  --warn-bg: #fbf1e3;
+  --tint: #e9eff5;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #18202a; --fg: #e3e9ef; --muted: #98a6b4; --line: #2c3744;
+    --accent: #6fb0e6; --wrap: #b29ae0; --amz: #f0a54a; --max: #6fb0e6; --srv: #6cc79c;
+    --warn-bg: #2b2114; --tint: #1d2834; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #18202a; --fg: #e3e9ef; --muted: #98a6b4; --line: #2c3744;
+  --accent: #6fb0e6; --wrap: #b29ae0; --amz: #f0a54a; --max: #6fb0e6; --srv: #6cc79c;
+  --warn-bg: #2b2114; --tint: #1d2834; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 980px; margin: 0 auto; padding-block: 40px 64px; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.55rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--tint); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 12px; }
+.lede { font-size: 1.08rem; color: var(--fg); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.meta span b { color: var(--fg); font-weight: 500; }
+
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.key { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.key b { font-family: var(--display); font-size: 1.05rem; font-weight: 600; }
+.key p { font-size: 0.92rem; color: var(--muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+svg text { font-family: var(--body); fill: var(--fg); }
+svg .lane-h { font-family: var(--display); font-weight: 600; font-size: 15px; }
+svg .lbl { font-size: 13px; }
+svg .num { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+svg .life { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: s; }
+ol.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+ol.steps li:last-child { border-bottom: 1px solid var(--line); }
+.sn { font-family: var(--mono); font-weight: 500; font-size: 0.9rem; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--surface); }
+.sbody { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.who { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.src { font-size: 0.82rem; color: var(--muted); }
+.sbody ul { margin: 2px 0 0; padding-left: 18px; max-width: 68ch; }
+.sbody li { padding: 0; border: 0; display: list-item; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--tint); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.state { display: inline-block; font-family: var(--mono); font-size: 0.75rem; padding: 1px 7px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
+.s-fail { color: var(--amz); }
+.s-win { color: var(--srv); }
+.s-skip { color: var(--muted); }
+.note { font-size: 0.85rem; color: var(--muted); }
+
+.impl { display: flex; flex-direction: column; gap: 12px; }
+.impl div { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--amz); border-radius: 4px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.impl b { font-weight: 600; }
+.impl p { font-size: 0.93rem; }
+.limits { background: var(--warn-bg); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.limits ul { margin: 0; padding-left: 18px; max-width: 72ch; }
+footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 520px) { h1 { font-size: 1.9rem; } ol.steps li { grid-template-columns: 36px 1fr; gap: 10px; } }
+</style>
+
+<div class="page">
+<header>
+  <div class="eyebrow">Decompile read · Android build</div>
+  <h1>How Meowdoku fills an ad slot</h1>
+  <p class="lede">Meowdoku (Oakever, <code>com.oakever.meowdoku</code>) loads ads through Oakever's own wrapper, which drives AppLovin MAX. Amazon is asked first, its answer goes into MAX as one more bid, the auction runs on AppLovin's server, and the phone then tries the networks the server returns one at a time until one fills.</p>
+  <div class="meta">
+    <span>App <b>1.19.1</b></span>
+    <span>AppLovin MAX <b>13.2.0</b></span>
+    <span>Meevii ad wrapper <b>7.2.3.0</b></span>
+    <span>Amazon APS <b>11.1.1</b></span>
+    <span>Read <b>2026-10-26</b> · static code only, app not run</span>
+  </div>
+</header>
+
+<section>
+  <div class="keys">
+    <div class="key"><b>Amazon goes first</b><p>The wrapper sends Amazon's bid request and waits for the answer before MAX starts. Full-screen slots ask Amazon for video only.</p></div>
+    <div class="key"><b>The auction is on the server</b><p>The phone sends every bid token to AppLovin. The server decides the order; the phone never compares prices.</p></div>
+    <div class="key"><b>Top to bottom, first fill wins</b><p>The phone tries each network in the returned list, 10 s each by default. Networks below the winner are never tried.</p></div>
+    <div class="key"><b>The wrapper has the last word</b><p>It can load several MAX ad units, shows the one with the highest eCPM, and retries failed loads after 2 to 64 s.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>One ad load, end to end</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--wrap)"></i>Oakever wrapper (in the app)</span>
+    <span><i class="sw" style="background:var(--amz)"></i>Amazon APS SDK</span>
+    <span><i class="sw" style="background:var(--max)"></i>MAX SDK (on the phone)</span>
+    <span><i class="sw" style="background:var(--srv)"></i>AppLovin server</span>
+  </div>
+  <div class="diagram">
+    <svg viewBox="0 0 960 690" role="img" aria-label="Sequence of one ad load across the wrapper, Amazon, the MAX SDK and AppLovin's server">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker>
+      </defs>
+      <!-- lane headers -->
+      <g>
+        <rect x="30" y="14" width="180" height="34" rx="4" style="fill:var(--wrap)"/>
+        <text x="120" y="36" text-anchor="middle" class="lane-h" style="fill:var(--surface)">Oakever wrapper</text>
+        <rect x="270" y="14" width="180" height="34" rx="4" style="fill:var(--amz)"/>
+        <text x="360" y="36" text-anchor="middle" class="lane-h" style="fill:var(--surface)">Amazon APS</text>
+        <rect x="510" y="14" width="180" height="34" rx="4" style="fill:var(--max)"/>
+        <text x="600" y="36" text-anchor="middle" class="lane-h" style="fill:var(--surface)">MAX SDK (phone)</text>
+        <rect x="750" y="14" width="180" height="34" rx="4" style="fill:var(--srv)"/>
+        <text x="840" y="36" text-anchor="middle" class="lane-h" style="fill:var(--surface)">AppLovin server</text>
+      </g>
+      <path class="life" d="M120 48 V675 M360 48 V675 M600 48 V675 M840 48 V675"/>
+
+      <!-- 1 self wrapper -->
+      <rect x="25" y="72" width="190" height="36" rx="4" style="fill:var(--surface);stroke:var(--wrap);stroke-width:1.5"/>
+      <text x="120" y="95" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--wrap)">1 </tspan>Pick plan and ad units</text>
+
+      <!-- 2 W->A -->
+      <line x1="120" y1="148" x2="356" y2="148" style="stroke:var(--amz);stroke-width:1.5" marker-end="url(#ah)"/>
+      <text x="240" y="140" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--amz)">2 </tspan>Bid request</text>
+
+      <!-- 3 A->W -->
+      <line x1="360" y1="196" x2="124" y2="196" style="stroke:var(--amz);stroke-width:1.5;stroke-dasharray:6 4" marker-end="url(#ah)"/>
+      <text x="240" y="188" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--amz)">3 </tspan>Price bucket or no-bid</text>
+
+      <!-- 4 W->M -->
+      <line x1="120" y1="244" x2="596" y2="244" style="stroke:var(--wrap);stroke-width:1.5" marker-end="url(#ah)"/>
+      <text x="360" y="236" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--wrap)">4 </tspan>loadAd() with Amazon's answer attached</text>
+
+      <!-- 5 self MAX -->
+      <rect x="495" y="270" width="210" height="36" rx="4" style="fill:var(--surface);stroke:var(--max);stroke-width:1.5"/>
+      <text x="600" y="293" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--max)">5 </tspan>Collect bid tokens</text>
+
+      <!-- 6 M->S -->
+      <line x1="600" y1="346" x2="836" y2="346" style="stroke:var(--max);stroke-width:1.5" marker-end="url(#ah)"/>
+      <text x="720" y="338" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--max)">6 </tspan>POST 1.0/mediate</text>
+
+      <!-- 7 self server -->
+      <rect x="735" y="372" width="210" height="36" rx="4" style="fill:var(--surface);stroke:var(--srv);stroke-width:1.5"/>
+      <text x="840" y="395" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--srv)">7 </tspan>Run the auction</text>
+
+      <!-- 8 S->M -->
+      <line x1="840" y1="448" x2="604" y2="448" style="stroke:var(--srv);stroke-width:1.5;stroke-dasharray:6 4" marker-end="url(#ah)"/>
+      <text x="720" y="440" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--srv)">8 </tspan>Ordered list of ads</text>
+
+      <!-- 9 self MAX -->
+      <rect x="485" y="474" width="230" height="36" rx="4" style="fill:var(--surface);stroke:var(--max);stroke-width:1.5"/>
+      <text x="600" y="497" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--max)">9 </tspan>Try networks top to bottom</text>
+
+      <!-- 10 M->W -->
+      <line x1="600" y1="550" x2="124" y2="550" style="stroke:var(--max);stroke-width:1.5;stroke-dasharray:6 4" marker-end="url(#ah)"/>
+      <text x="360" y="542" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--max)">10 </tspan>Loaded ad and its revenue, or an error</text>
+
+      <!-- 11 self wrapper -->
+      <rect x="20" y="576" width="200" height="36" rx="4" style="fill:var(--surface);stroke:var(--wrap);stroke-width:1.5"/>
+      <text x="120" y="599" text-anchor="middle" class="lbl"><tspan class="num" style="fill:var(--wrap)">11 </tspan>Show highest eCPM</text>
+      <text x="120" y="640" text-anchor="middle" class="lbl" style="fill:var(--muted)">On failure: retry after 2 to 64 s</text>
+    </svg>
+  </div>
+  <p class="note">Solid arrows are requests, dashed arrows are answers. Step numbers match the walkthrough below.</p>
+</section>
+
+<section>
+  <h2>Step by step</h2>
+  <ol class="steps">
+    <li><span class="sn" style="background:var(--wrap)">1</span><div class="sbody">
+      <span class="who" style="color:var(--wrap)">Oakever wrapper</span>
+      <h3>Pick the plan for this placement</h3>
+      <p>The wrapper downloads its ad config and picks a plan by strategy, segment and A/B sample. The plan lists one or more MAX ad unit IDs for the placement, and an Amazon slot ID per format (banner, interstitial, rewarded). When a placement has several ad units, the wrapper loads them all at once.</p>
+      <p class="src">Source: <code>meevii/adsdk/core/PlacementAdUnit</code>, <code>ad/loader/MaxModeLoader</code>, <code>core/config/model/Plan</code></p>
+    </div></li>
+    <li><span class="sn" style="background:var(--amz)">2</span><div class="sbody">
+      <span class="who" style="color:var(--amz)">Wrapper to Amazon</span>
+      <h3>Ask Amazon before MAX starts</h3>
+      <p>The wrapper sends Amazon's bid request itself, tagged as a MAX integration. The sizes are fixed in the app's code:</p>
+      <ul>
+        <li>Banner: 320x50, or 300x250 for the large banner (MREC)</li>
+        <li>Interstitial and rewarded: video only, 320x480</li>
+      </ul>
+      <p>If the placement has no Amazon slot, or Amazon's SDK has not started yet, this step is skipped and MAX loads straight away.</p>
+      <p class="src">Source: <code>meevii/adsdk/mediation/applovinmax/ApsAdLoader</code></p>
+    </div></li>
+    <li><span class="sn" style="background:var(--amz)">3</span><div class="sbody">
+      <span class="who" style="color:var(--amz)">Amazon to wrapper</span>
+      <h3>Amazon answers with a price bucket or a no-bid</h3>
+      <p>Either way, the wrapper attaches the answer to the MAX ad object and only then calls <code>loadAd()</code>. Amazon's response time is added to every load. The wrapper sets no timeout of its own on this call, so Amazon's SDK default applies.</p>
+      <p class="src">Source: <code>meevii/adsdk/mediation/applovinmax/MaxAdapter</code> (rewarded, interstitial and banner load paths)</p>
+    </div></li>
+    <li><span class="sn" style="background:var(--wrap)">4</span><div class="sbody">
+      <span class="who" style="color:var(--wrap)">Wrapper to MAX</span>
+      <h3>Start the MAX load</h3>
+      <p>The wrapper can also tell MAX to skip its own retries, which it does when the plan's retry type is 0. For banners it switches MAX's auto-refresh off, so the wrapper refreshes banners itself.</p>
+      <p class="src">Source: <code>MaxAdapter</code> (<code>disable_auto_retries</code>, <code>stopAutoRefresh()</code>)</p>
+    </div></li>
+    <li><span class="sn" style="background:var(--max)">5</span><div class="sbody">
+      <span class="who" style="color:var(--max)">MAX SDK</span>
+      <h3>Collect a bid token from every bidding network</h3>
+      <p>MAX asks every bidding network installed in the app for a bid token at the same time, and waits up to 30 s by default (the server can change this). Amazon's token is its price bucket plus a hashed bidder ID, not a price. MAX never uses an Amazon response twice: on the next load it asks Amazon again through the same loader.</p>
+      <p class="src">Source: <code>applovin/impl/d5</code> (TaskCollectSignals), <code>applovin/mediation/adapters/AmazonAdMarketplaceMediationAdapter</code></p>
+    </div></li>
+    <li><span class="sn" style="background:var(--max)">6</span><div class="sbody">
+      <span class="who" style="color:var(--max)">MAX to AppLovin</span>
+      <h3>One request to AppLovin's server</h3>
+      <p>A single POST to <code>1.0/mediate</code> carries the bid tokens, the ad unit and format, the retry count and delay, the network that won last time on this ad unit, and which network SDKs are installed, running or failed. Timeout 30 s, retry delay 2 s.</p>
+      <p class="src">Source: <code>applovin/impl/j5</code> (TaskFetchMediatedAd), <code>applovin/impl/g3</code> (defaults)</p>
+    </div></li>
+    <li><span class="sn" style="background:var(--srv)">7</span><div class="sbody">
+      <span class="who" style="color:var(--srv)">AppLovin server</span>
+      <h3>The auction runs here</h3>
+      <p>The server ranks the in-app bids, Amazon's bucket (at the CPM the app's MAX setup gives that bucket) and the fixed-price waterfall entries. This logic is not in the app, so we can only see what goes in and what comes out.</p>
+    </div></li>
+    <li><span class="sn" style="background:var(--srv)">8</span><div class="sbody">
+      <span class="who" style="color:var(--srv)">AppLovin to MAX</span>
+      <h3>An ordered list comes back</h3>
+      <p>The reply is an ordered list of ads, plus the waterfall's name and, if one is running, the name of its A/B test. The server can also tell the phone to wait before working through the list.</p>
+      <p class="src">Source: <code>applovin/impl/j5</code> (<code>process_waterfall_delay_ms</code>), <code>applovin/impl/q2</code></p>
+    </div></li>
+    <li><span class="sn" style="background:var(--max)">9</span><div class="sbody">
+      <span class="who" style="color:var(--max)">MAX SDK</span>
+      <h3>Work down the list, one network at a time</h3>
+      <p>The phone tries the first entry, and moves to the next only after that one fails or times out (10 s by default, settable per entry by the server). The first network that fills wins, and every entry below it is marked as not attempted. There is no price comparison on the phone. If every entry fails, the load ends with error <code>-5001</code>. An empty list is a no-fill (<code>204</code>), which the server can tell the phone to report only after a delay.</p>
+      <p class="src">Source: <code>applovin/impl/t5</code> (TaskProcessMediationWaterfall)</p>
+    </div></li>
+    <li><span class="sn" style="background:var(--max)">10</span><div class="sbody">
+      <span class="who" style="color:var(--max)">MAX to wrapper</span>
+      <h3>Report the result</h3>
+      <p>MAX hands back the loaded ad with its revenue estimate, or the error. It also records the winning network, which goes out with the next request to the server.</p>
+      <p class="src">Source: <code>applovin/impl/sdk/o</code> (winner tracker), <code>applovin/impl/mediation/d</code></p>
+    </div></li>
+    <li><span class="sn" style="background:var(--wrap)">11</span><div class="sbody">
+      <span class="who" style="color:var(--wrap)">Oakever wrapper</span>
+      <h3>Rank, show, retry</h3>
+      <p>The wrapper ranks every loaded ad unit by the eCPM MAX reported and shows the highest one that is still valid when the game asks for an ad. It sends a win notice to the shown unit and loss notices, with the winning eCPM, to the others. On a failed load it retries after an increasing wait (see below). When an ad closes or fails to show, it reloads every ad unit. Nothing loads while the app is in the background.</p>
+      <p class="src">Source: <code>meevii/adsdk/ad/strategy/BaseLoadStrategy</code>, <code>ad/loader/MediationLoaderManager</code></p>
+    </div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>What step 9 looks like</h2>
+  <p>An example of one list being worked through. The networks and order are made up to show the mechanics; they are not from Meowdoku's real setup.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Position</th><th>Entry from the server</th><th>What the phone does</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Bidding network A (won the server auction)</td><td>Loads the ad, waits up to 10 s</td><td><span class="state s-fail">failed to load</span></td></tr>
+      <tr><td class="n">2</td><td>Amazon, from its price bucket</td><td>Renders the cached Amazon bid</td><td><span class="state s-win">loaded, wins</span></td></tr>
+      <tr><td class="n">3</td><td>Fixed-price entry, network B</td><td>Never called</td><td><span class="state s-skip">not attempted</span></td></tr>
+      <tr><td class="n">4</td><td>Fixed-price entry, network C</td><td>Never called</td><td><span class="state s-skip">not attempted</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Retries and refresh</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Mechanism</th><th>Behaviour in this build</th><th>Who controls it</th></tr></thead>
+    <tbody>
+      <tr><td>Oakever wrapper retry</td><td>After each failed load, waits 2, 4, 8, 16, 32, then 64 s (capped at 64 s) and tries again, with no limit by default. Config can switch it to a fixed interval; the fallback is every 60 s.</td><td>Wrapper remote config (<code>exponential_backoff</code> or <code>fixed_interval</code>, max retry count)</td></tr>
+      <tr><td>MAX's own retry</td><td>Doubling waits (2, 4, 8 s and so on). Off by default here: the retry count defaults to -1. Banners with MAX refresh switched off get at most 2 retries.</td><td>AppLovin server (<code>mra</code>, formats in <code>mra_af</code>); the wrapper can switch it off</td></tr>
+      <tr><td>Reload after an ad closes</td><td>Every ad unit for the placement reloads, which starts again at step 2.</td><td>Wrapper code</td></tr>
+      <tr><td>Banner refresh</td><td>MAX's refresh is switched off. The wrapper reloads banners on its own timer.</td><td>Wrapper plan (<code>bannerRefreshSeconds</code>)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Timeouts and limits</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Setting</th><th>Default in the app</th><th>Can be changed by</th></tr></thead>
+    <tbody>
+      <tr><td>Amazon bid request</td><td>No wrapper timeout; Amazon SDK default</td><td>Wrapper code</td></tr>
+      <tr><td>Bid token collection</td><td class="n">30 s</td><td>AppLovin server (<code>max_signal_provider_latency_ms</code>)</td></tr>
+      <tr><td>Request to AppLovin's server</td><td class="n">30 s, retry after 2 s</td><td>AppLovin server (<code>fetch_next_ad_timeout_ms</code>)</td></tr>
+      <tr><td>Each network in the list</td><td class="n">10 s</td><td>AppLovin server, per entry (<code>adapter_timeout_ms</code>)</td></tr>
+      <tr><td>Wait before working through the list</td><td>None</td><td>AppLovin server (<code>process_waterfall_delay_ms</code>)</td></tr>
+      <tr><td>Wait before reporting a no-fill</td><td>None</td><td>AppLovin server (<code>alfdcs</code>)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>What this means for a buyer reaching the app through Amazon</h2>
+  <div class="impl">
+    <div><b>Amazon demand reaches Meowdoku only through Amazon's slot</b><p>A bid that arrives as Amazon TAM demand never shows MAX its price, only the bucket Amazon picks, valued at whatever CPM the app's MAX setup gives that bucket.</p></div>
+    <div><b>Full-screen slots ask Amazon for video only</b><p>Interstitial and rewarded requests ask for 320x480 video, so display demand cannot win a full-screen slot through this path. This comes from the requested sizes in the code and has not been checked against delivery data.</p></div>
+    <div><b>Winning in MAX does not guarantee a show</b><p>A full-screen ad is loaded and held until the game asks for one. If the wrapper has loaded several ad units, it shows the highest-eCPM unit, so an Amazon ad that loaded can still lose and never render.</p></div>
+    <div><b>Every reload asks Amazon again</b><p>Retries, ad closes and banner refreshes each start a new Amazon request, so the Amazon request count runs ahead of impressions.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="limits">
+    <h3>What the app code cannot tell us</h3>
+    <ul>
+      <li>How AppLovin's server ranks bids against fixed-price entries, and any price floors.</li>
+      <li>The CPM the app's MAX setup gives each Amazon price bucket.</li>
+      <li>The wrapper's live config: retry type and count, banner refresh time, A/B sample sizes, and whether Meowdoku also uses the wrapper's other modes (AdMob mediation, MSP, in-house).</li>
+      <li>The iOS build. Only the Android APK was decompiled, and the app was never run for this read.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Static read of the decompiled Android build, 2026-10-26.
+</footer>
+</div>
